@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FAHIM BRAND - MODULUS VECTOR</title>
+    <style>
+        html, body { margin:0; padding:0; height:100%; width:100%; overflow:hidden; background: #000; }
+        iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; z-index:1; }
+
+        .box {
+            width: 170px;
+            background: rgba(5, 10, 15, 0.98);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6), inset 0 0 10px rgba(255, 215, 0, 0.2);
+            color: #fff;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            text-align: center;
+            padding: 18px 5px;
+            position: fixed; 
+            top: 75px; 
+            left: 20px; 
+            z-index: 9999;
+            cursor: move; 
+            user-select: none;
+            backdrop-filter: blur(15px);
+            animation: vectorPulse 3s infinite alternate;
+        }
+
+        @keyframes vectorPulse {
+            0% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); border-color: #ffd700; }
+            100% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.9); border-color: #00ffcc; }
+        }
+
+        .title { 
+            font-size: 14px; 
+            font-weight: 900; 
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px; 
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .period { font-size: 9px; color: #00ffcc; font-weight: bold; letter-spacing: 0.5px; }
+        .timer { font-size: 18px; color: #fff; font-weight: bold; margin: 6px 0; text-shadow: 0 0 8px #00ffcc; }
+        
+        #prediction {
+            font-size: 36px; 
+            font-weight: 900; 
+            margin: 12px 0;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .golden-text {
+            background: linear-gradient(135deg, #ffd700 0%, #fff89a 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 12px rgba(255,215,0,0.9));
+        }
+
+        .syncing { font-size: 11px; color: #00ffcc; font-weight: bold; animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.2; } }
+        
+        .status-bar { 
+            font-size: 8px; 
+            color: #ffd700; 
+            margin-top: 8px; 
+            border-top: 1px solid rgba(0,255,204,0.3); 
+            padding-top: 8px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <iframe src="https://tkclub2.com/#/register?invitationCode=41654207537"></iframe>
+
+    <div class="box" id="signalBox">
+        <div class="title">FAHIM BRAND</div>
+        <div class="period" id="periodDisplay">CONNECTING...</div>
+        <div class="timer" id="timerDisplay">00s</div>
+        
+        <div id="prediction">WAIT</div>
+        
+        <div class="status-bar">MODULUS VECTOR V22 PRO</div>
+    </div>
+
+    <script>
+        const API_URL = "https://mastermindteam.top/api/tkclub/wingo_30sec_history.json";
+        let lastPeriodCode = "";
+
+        function updateModulusEngine() {
+            const now = new Date();
+            const dhaka = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Dhaka"}));
+            const sec = dhaka.getSeconds();
+            const rem = 30 - (sec % 30);
+            
+            const pIdx = dhaka.getHours() * 120 + dhaka.getMinutes() * 2 + Math.floor(sec / 30);
+            const dateStr = dhaka.toISOString().slice(0, 10).replace(/-/g, '');
+            const currentPeriod = dateStr + "1000" + (10001 + pIdx);
+
+            document.getElementById('periodDisplay').textContent = currentPeriod;
+            document.getElementById('timerDisplay').textContent = rem + "s";
+
+            if (rem >= 28 || rem <= 1) {
+                if (lastPeriodCode !== currentPeriod) {
+                    document.getElementById('prediction').innerHTML = '<span class="syncing">VECTOR SYNC...</span>';
+                }
+            }
+
+            if (rem === 27 && lastPeriodCode !== currentPeriod) {
+                lastPeriodCode = currentPeriod;
+                processModulus(currentPeriod);
+            }
+        }
+
+        async function processModulus(periodID) {
+            try {
+                const response = await fetch(API_URL + "?v=" + Date.now());
+                const json = await response.json();
+                
+                if (json && json.data && json.data.list) {
+                    const lastNum = parseInt(json.data.list[0].number);
+                    
+                    // পিরিয়ড আইডির শেষ ২ ডিজিট নেওয়া
+                    const pLast2 = parseInt(periodID.slice(-2));
+
+                    // --- মডুলাস-ভেক্টর সিঙ্ক অ্যালগরিদম ---
+                    // সূত্র: (Period Last 2 Digits * Last Number) % 9
+                    let modVal = (pLast2 * lastNum) % 9;
+                    
+                    let prediction = (modVal % 2 === 0) ? "BIG" : "SMALL";
+
+                    setTimeout(() => {
+                        const display = document.getElementById('prediction');
+                        display.innerHTML = `<span class="golden-text">${prediction}</span>`;
+                    }, 1200);
+                }
+            } catch (e) {
+                document.getElementById('prediction').textContent = "OFFLINE";
+            }
+        }
+
+        // Draggable Functionality
+        const box = document.getElementById('signalBox');
+        let active = false, startX, startY;
+        box.addEventListener("mousedown", (e) => { startX = e.clientX - box.offsetLeft; startY = e.clientY - box.offsetTop; active = true; });
+        document.addEventListener("mousemove", (e) => { if (active) { box.style.left = (e.clientX - startX) + "px"; box.style.top = (e.clientY - startY) + "px"; } });
+        document.addEventListener("mouseup", () => active = false);
+
+        setInterval(updateModulusEngine, 1000);
+    </script>
+</body>
+</html>
